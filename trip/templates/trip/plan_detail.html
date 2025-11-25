@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ plan.title }} | 旅行プラン詳細</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: #f3f6fb;
+            color: #333;
+        }
+
+        /* 上部ナビ */
+        .nav {
+            background: white;
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #e1e1e1;
+        }
+
+        .nav a {
+            text-decoration: none;
+            background: #eef3ff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #2c5cff;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .nav a:hover {
+            background: #dbe6ff;
+        }
+
+        .logout-btn {
+            background: #ff5b5b !important;
+            color: white !important;
+        }
+
+        .container {
+            width: min(1100px, 90%);
+            margin: 40px auto;
+        }
+
+        /* タイトル */
+        h1 {
+            font-size: 34px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #8EC5FC 0%, #E0C3FC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .date-range {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* スポット一覧カード */
+        .spot-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .spot-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .spot-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 16px;
+        }
+        .spot-item:last-child {
+            border-bottom: none;
+        }
+
+        .spot-actions a {
+            margin-left: 10px;
+            text-decoration: none;
+            color: #2c5cff;
+            font-weight: 500;
+        }
+
+        /* ボタンエリア */
+        .button-area {
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .btn-blue {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+        }
+        .btn-blue:hover {
+            opacity: 0.9;
+        }
+
+        .btn-purple {
+            background: linear-gradient(90deg, #a18cd1 0%, #fbc2eb 100%);
+        }
+        .btn-purple:hover {
+            opacity: 0.9;
+        }
+
+        .btn-gray {
+            background: #e0e0e0;
+            color: #555;
+        }
+        .btn-gray:hover {
+            background: #d5d5d5;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #666;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            color: #333;
+            text-decoration: underline;
+        }
+        .btn-red {
+            background: #ff4d4d;
+            color: white !important;
+        }
+        .btn-red:hover {
+            background: #e64545;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- 上部ナビ -->
+    <div class="nav">
+        <a href="{% url 'home' %}">ホーム</a>
+        <a href="{% url 'plan_list' %}">計画一覧</a>
+
+        <span style="margin-left:auto; color:#444;">
+            ログイン中: {{ request.user.username }}
+        </span>
+
+        <a class="logout-btn" href="{% url 'logout' %}">ログアウト</a>
+    </div>
+
+    <div class="container">
+
+        <h1>旅行プラン詳細</h1>
+        <div class="date-range">
+            期間: {{ plan.start_date }} 〜 {{ plan.end_date }}
+        </div>
+
+        <h2>{{ plan.title }}</h2>
+
+        <div class="spot-card">
+            <div class="spot-title">スポット一覧</div>
+
+            {% for spot in spots %}
+                <div class="spot-item">
+                    ● {{ spot.name }} (¥{{ spot.cost }})
+                    <span class="spot-actions">
+                        <a href="{% url 'spot_edit' spot.id %}">編集</a>
+                        <a href="{% url 'spot_delete' spot.id %}">削除</a>
+                    </span>
+                </div>
+            {% empty %}
+                <p style="color:#888;">まだスポットがありません。</p>
+            {% endfor %}
+
+            <div class="button-area">
+                {% if request.user.is_authenticated and request.user == plan.user %}
+                    <a class="btn btn-blue" href="{% url 'spot_add' plan.id %}">新しいスポットを追加</a>
+                    <a class="btn btn-blue" href="{% url 'plan_map' plan.id %}">地図を見る</a>
+                {% endif %}
+                <a class="btn btn-purple" href="{% url 'route_recommend_time' plan.id %}">⏱ 時間付きおすすめルートを見る</a>
+                {% if request.user.is_authenticated and request.user == plan.user %}
+                    <a class="btn btn-gray" href="{% url 'plan_edit' pk=plan.id %}">プランを編集</a>
+
+                    <a class="btn btn-red" href="{% url 'plan_delete' plan.id %}">プランを削除</a>
+                {% endif %}
+                {% if plan.image1 %}
+                    <img src="{{ plan.image1.url }}" style="max-width: 300px;">
+                {% endif %}
+
+                {% if plan.image2 %}
+                    <img src="{{ plan.image2.url }}" style="max-width: 300px;">
+                {% endif %}
+
+
+
+
+            </div>
+        </div>
+
+        <a class="back-link" href="{% url 'plan_list' %}">旅行プラン一覧に戻る</a>
+
+    </div>
+
+</body>
+</html>

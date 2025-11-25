@@ -1,0 +1,26 @@
+<!-- trip/spot_form.html -->
+{% extends "trip/base.html" %}
+{% block content %}
+
+<h2>
+    {% if spot %}
+        {{ spot.name }} の編集
+    {% else %}
+        新規スポット追加
+    {% endif %}
+</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">保存</button>
+
+    {% if spot %}
+    <a href="{% url 'spot_detail' spot.id %}" class="btn btn-secondary">キャンセル</a>
+    {% else %}
+    <a href="{% url 'plan_detail' plan.id %}" class="btn btn-secondary">戻る</a>
+    {% endif %}
+</form>
+
+{% endblock %}

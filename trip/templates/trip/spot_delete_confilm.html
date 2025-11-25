@@ -1,0 +1,13 @@
+{% extends "trip/base.html" %}
+{% block content %}
+<h2>本当に削除しますか？</h2>
+
+<p>{{ spot.name }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit">削除する</button>
+</form>
+
+<a href="{% url 'plan_detail' spot.plan.id %}">キャンセル</a>
+{% endblock %}

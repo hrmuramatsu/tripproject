@@ -1,0 +1,17 @@
+{% extends "trip/base.html" %}
+{% block content %}
+<h2>スポット編集</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    名前：<input type="text" name="name" value="{{ spot.name }}"><br>
+    料金：<input type="number" name="cost" value="{{ spot.cost }}"><br>
+    緯度：<input type="text" name="latitude" value="{{ spot.latitude }}"><br>
+    経度：<input type="text" name="longitude" value="{{ spot.longitude }}"><br>
+    滞在時間（分）：<input type="number" name="stay_time" value="{{ spot.stay_time }}"><br>
+
+    <button type="submit">保存</button>
+</form>
+
+<a href="{% url 'plan_detail' spot.plan.id %}">戻る</a>
+{% endblock %}

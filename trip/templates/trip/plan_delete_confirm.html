@@ -1,0 +1,17 @@
+{% extends "trip/base.html" %}
+
+{% block content %}
+<h2>プラン「{{ plan.title }}」を削除しますか？</h2>
+
+<p>この操作は取り消せません。</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" style="color:white; background:red; padding:10px 20px;">
+        削除する
+    </button>
+</form>
+
+<br>
+<a href="{% url 'plan_detail' plan.id %}">キャンセル</a>
+{% endblock %}

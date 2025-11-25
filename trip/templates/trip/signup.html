@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>新規会員登録</title>
+    <style>
+         body {
+            font-family: "M PLUS Rounded 1c", sans-serif;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)),
+                url("/static/images/bg.png");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        form {
+            background: white;
+            width: 350px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        input, button {
+            width: 90%;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 1em;
+        }
+        button {
+            background-color: #4682b4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #5a9bd3;
+        }
+    </style>
+</head>
+<body>
+    <h1>新規会員登録</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">登録する</button>
+    </form>
+
+    <p>
+        <a href="{% url 'login' %}">ログインページへ戻る</a>
+    </p>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!-- trip/spot_detail.html -->
+{% extends "trip/base.html" %}
+{% block content %}
+
+<h2>{{ spot.name }}</h2>
+
+<div class="spot-detail-box">
+    <p><strong>費用:</strong> {{ spot.cost }} 円</p>
+    <p><strong>メモ:</strong><br>{{ spot.note|linebreaks }}</p>
+    <p><strong>座標:</strong> {{ spot.latitude }}, {{ spot.longitude }}</p>
+
+    <a href="{% url 'spot_edit' spot.id %}" class="btn btn-primary">編集</a>
+    <a href="{% url 'spot_delete' spot.id %}" class="btn btn-danger"
+       onclick="return confirm('本当にこのスポットを削除しますか？');">
+       削除
+    </a>
+
+    <br><br>
+    <a href="{% url 'plan_detail' spot.plan.id %}" class="btn btn-secondary">計画へ戻る</a>
+</div>
+
+{% endblock %}

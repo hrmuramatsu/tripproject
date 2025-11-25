@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>旅行プラン作成</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef6ff;
+            text-align: center;
+            padding-top: 40px;
+        }
+        form {
+            background: white;
+            width: 450px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: left;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        input, textarea, button {
+            width: 95%;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 1em;
+        }
+        button {
+            background-color: #4682b4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #5a9bd3;
+        }
+        .back-link {
+            margin-top: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>旅行プランを作成</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    {% if plan.image %}
+        <p>現在の画像：</p>
+        <img src="{{ plan.image.url }}" width="200">
+    {% endif %}
+
+    <button type="submit">作成</button>
+</form>
+
+
+    <div class="back-link">
+        <a href="{% url 'plan_list' %}">← プラン一覧に戻る</a>
+    </div>
+
+</body>
+</html>

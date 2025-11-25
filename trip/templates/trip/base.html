@@ -1,0 +1,23 @@
+<body class="container mt-4">
+
+<nav class="mb-4 text-center">
+    <a href="{% url 'home' %}" class="btn btn-outline-primary">ホーム</a>
+    <a href="{% url 'plan_list' %}" class="btn btn-outline-primary">計画一覧</a>
+
+    {% if user.is_authenticated %}
+        <span class="ms-3">ログイン中: {{ user.username }}</span>
+        <a href="{% url 'logout' %}" class="btn btn-danger ms-3">ログアウト</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary ms-3">ログイン</a>
+    {% endif %}
+</nav>
+
+<!-- ★★★ ここで中央寄せラッパーを追加！ ★★★ -->
+<div class="d-flex flex-column align-items-center">
+    <div class="content-wrapper w-100" style="max-width: 900px;">
+        {% block content %}
+        {% endblock %}
+    </div>
+</div>
+
+</body>

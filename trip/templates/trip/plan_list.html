@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>旅行プラン一覧</title>
+    <style>
+        body {
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)),
+                url("/static/images/bg.png");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            text-align: center;   /* ← 全体を中央寄せ */
+            backdrop-filter: blur(4px);
+
+        }
+        h1 {
+            text-align: center;
+        }
+        .plan-card {
+            background: white;
+            padding: 20px;
+            margin: 15px auto;
+            width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        a.button {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 14px;
+            background: #4682b4;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+        a.button:hover {
+            background: #5a9bd3;
+        }
+        .top-links {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-links">
+        <a href="{% url 'plan_create' %}" class="button">＋ 新しい旅行プランを作成</a>
+        <br><br>
+        {% if popular_plans %}
+        <h2>人気の旅行プラン（みんながよく見ている）</h2>
+
+        <div class="recommend-container">
+        {% for p in popular_plans %}
+            <div class="recommend-card">
+            <a href="{% url 'plan_detail' p.id %}">
+                📍 {{ p.title }}（閲覧数：{{ p.view_count }}）
+            </a>
+            </div>
+        {% endfor %}
+        </div>
+        {% endif %}
+
+
+        <br><br>
+        <a href="{% url 'logout' %}">ログアウト</a>
+
+    </div>
+
+    <h1>旅行プラン一覧</h1>
+
+    {% if plans %}
+        {% for plan in plans %}
+            <div class="plan-card">
+                <h2>{{ plan.title }}</h2>
+                <p>{{ plan.start_date }} 〜 {{ plan.end_date }}</p>
+                <a href="{% url 'plan_detail' plan.id %}" class="button">詳細を見る</a>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="text-align:center;">まだ旅行プランがありません。</p>
+    {% endif %}
+
+</body>
+</html>

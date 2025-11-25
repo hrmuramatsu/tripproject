@@ -1,0 +1,262 @@
+{% extends "trip/base.html" %}
+{% load index %}
+
+{% block content %}
+
+<style>
+    body {
+        font-family: "Noto Sans JP", sans-serif;
+        background: #f7f9fc;
+        padding: 0 10px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    h2 {
+        font-size: 1.9em;
+        margin-top: 20px;
+        text-align: center;
+        color: #2c3e50;
+    }
+
+    h3 {
+        margin-top: 40px;
+        font-size: 1.3em;
+        color: #34495e;
+        border-left: 6px solid #3498db;
+        padding-left: 10px;
+    }
+
+    .card {
+        background: #fff;
+        padding: 25px;
+        margin-top: 20px;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    }
+
+    select, button {
+        padding: 10px 14px;
+        font-size: 1em;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        margin-right: 10px;
+    }
+
+    button {
+        background: #3498db;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #5dade2;
+        transform: translateY(-2px);
+    }
+
+    .route-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 0.95em;
+    }
+
+    .route-table th {
+        background: #3498db;
+        color: #fff;
+        padding: 12px;
+    }
+
+    .route-table td {
+        padding: 12px;
+        background: #fff;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+    }
+
+    .route-table tr:nth-child(even) td {
+        background: #f3f8fc;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 40px;
+        font-size: 1.1em;
+        color: #3498db;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+
+<div class="container">
+
+    <h2>🚗 {{ plan.title }} の時間付きおすすめルート</h2>
+
+
+    <!-- 交通手段カード -->
+    <div class="card">
+        <h3>交通手段を選ぶ</h3>
+
+        <form method="POST" style="margin-bottom: 10px;">
+            {% csrf_token %}
+            <select name="mode">
+                <option value="car" {% if mode == "car" %}selected{% endif %}>🚗 車（40km/h）</option>
+                <option value="bike" {% if mode == "bike" %}selected{% endif %}>🚴 自転車（15km/h）</option>
+                <option value="walk" {% if mode == "walk" %}selected{% endif %}>🚶 徒歩（4km/h）</option>
+            </select>
+            <button type="submit">再計算</button>
+        </form>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="reset_start" value="1">
+            <button type="submit" style="background:#7f8c8d;">スタート地点をリセット</button>
+        </form>
+    </div>
+
+
+    <!-- ルート情報カード -->
+    <div class="card">
+        <h3>📍 今回のルート情報</h3>
+
+        <p>
+            <b>総距離：</b> {{ total_distance }} km<br>
+            <b>総時間：</b> 約 {{ total_time }} 分（移動＋滞在）
+        </p>
+
+        <table class="route-table">
+            <tr>
+                <th>順番</th>
+                <th>スポット名</th>
+                <th>移動距離 (km)</th>
+                <th>移動時間 (分)</th>
+                <th>滞在時間 (分)</th>
+            </tr>
+
+            {% for s in route %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ s.name }}</td>
+
+                <td>
+                    {% if not forloop.last %}
+                        {{ distances|index:forloop.counter0 }}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td>
+                    {% if not forloop.last %}
+                        {{ move_times|index:forloop.counter0 }}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td>{{ stay_times|index:forloop.counter0 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+
+    <!-- 地図カード -->
+    <div class="card">
+        <h3>🗺 ルート地図</h3>
+        <div id="map" style="height: 450px;"></div>
+    </div>
+
+
+    <!-- スタート地点カード -->
+    <div class="card">
+        <h3>スタート地点を設定</h3>
+        <p>※ この地図をクリックすると出発地点が更新されます。</p>
+
+        <div id="startMap" style="height: 350px;"></div>
+
+        <form id="startForm" method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="mode" value="{{ mode }}">
+            <input type="hidden" id="start_lat" name="start_lat">
+            <input type="hidden" id="start_lng" name="start_lng">
+        </form>
+    </div>
+
+
+    <a href="{% url 'plan_detail' plan.id %}" class="back-link">← プラン詳細に戻る</a>
+</div>
+
+
+
+<!-- Leaflet scripts -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    var routeMap = L.map('map').setView(
+        [{{ route.0.latitude }}, {{ route.0.longitude }}], 12
+    );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(routeMap);
+
+    var latlngs = [
+        {% for s in route %}
+        [{{ s.latitude }}, {{ s.longitude }}],
+        {% endfor %}
+    ];
+
+    {% for s in route %}
+        L.marker([{{ s.latitude }}, {{ s.longitude }}])
+            .addTo(routeMap)
+            .bindPopup("{{ forloop.counter }}. {{ s.name }}");
+    {% endfor %}
+
+    L.polyline(latlngs, {weight: 4}).addTo(routeMap);
+</script>
+
+
+<script>
+    var startMapObj = L.map('startMap').setView([35.681236, 139.767125], 10);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+    }).addTo(startMapObj);
+
+    var startMarker = null;
+
+    {% if request.session.start_lat and request.session.start_lng %}
+        startMarker = L.marker([{{ request.session.start_lat }}, {{ request.session.start_lng }}])
+            .addTo(startMapObj)
+            .bindPopup("スタート地点")
+            .openPopup();
+
+        startMapObj.setView([{{ request.session.start_lat }}, {{ request.session.start_lng }}], 12);
+    {% endif %}
+
+    startMapObj.on("click", function (e) {
+        var lat = e.latlng.lat;
+        var lng = e.latlng.lng;
+
+        if (startMarker) startMapObj.removeLayer(startMarker);
+
+        startMarker = L.marker([lat, lng])
+            .addTo(startMapObj)
+            .bindPopup("スタート地点")
+            .openPopup();
+
+        document.getElementById("start_lat").value = lat;
+        document.getElementById("start_lng").value = lng;
+
+        document.getElementById("startForm").submit();
+    });
+</script>
+
+{% endblock %}

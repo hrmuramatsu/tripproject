@@ -1,0 +1,88 @@
+{% extends "trip/base.html" %}
+{% block content %}
+
+<h2>🚗 {{ plan.title }} のおすすめルート</h2>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<h3>🗺 地図でルート表示</h3>
+<div id="map" style="height: 500px; width: 90%; margin-bottom: 20px;"></div>
+
+<script>
+    // --- ① ルート表示用の地図（routeMap） ---
+    var routeMap = L.map('map').setView(
+        [{{ route.0.latitude }}, {{ route.0.longitude }}],
+        12
+    );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(routeMap);
+
+    // --- 座標リスト ---
+    var latlngs = [
+        {% for s in route %}
+        [{{ s.latitude }}, {{ s.longitude }}],
+        {% endfor %}
+    ];
+
+    // --- マーカー ---
+    {% for s in route %}
+        L.marker([{{ s.latitude }}, {{ s.longitude }}])
+         .addTo(routeMap)
+         .bindPopup("{{ s.name }}");
+    {% endfor %}
+
+    // --- ルート線 ---
+    L.polyline(latlngs, {weight: 4}).addTo(routeMap);
+</script>
+
+
+<hr>
+
+
+
+<script>
+    var startMapObj = L.map('startMap').setView([35.681236, 139.767125], 10);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+    }).addTo(startMapObj);
+
+    var startMarker = null;
+
+    startMapObj.on("click", function (e) {
+        var lat = e.latlng.lat;
+        var lng = e.latlng.lng;
+
+        if (startMarker) startMapObj.removeLayer(startMarker);
+
+        startMarker = L.marker([lat, lng]).addTo(startMapObj)
+            .bindPopup("スタート地点")
+            .openPopup();
+
+        fetch("", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                start_lat: lat,
+                start_lng: lng
+            })
+        }).then(response => {
+            console.log("スタート位置を保存しました");
+        });
+    });
+</script>
+<div style="margin-top:30px; text-align:center;">
+    <a href="{% url 'plan_detail' plan.id %}" 
+       style="padding:10px 20px; background:#007bff; color:white; 
+       border-radius:8px; text-decoration:none;">
+        ← プラン詳細に戻る
+    </a>
+</div>
+
+{% endblock %}

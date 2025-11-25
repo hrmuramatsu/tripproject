@@ -1,0 +1,8 @@
+<h1>{{ spot.name }}</h1>
+
+<p>費用: {{ spot.cost }}</p>
+<p>メモ: {{ spot.note }}</p>
+<p>緯度: {{ spot.latitude }}</p>
+<p>経度: {{ spot.longitude }}</p>
+
+<a href="{% url 'plan_detail' spot.plan.id %}">戻る</a>
